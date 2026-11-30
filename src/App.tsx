@@ -1,6 +1,14 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import OBR, { type Theme } from '@owlbear-rodeo/sdk';
+import { ClockCreator } from './components/ClockCreator';
 import { InitiativeTracker } from './components/InitiativeTracker';
+
+type PopoverView = 'initiative' | 'clocks';
+
+function readInitialView(): PopoverView {
+  const view = new URLSearchParams(window.location.search).get('view');
+  return view === 'clocks' ? 'clocks' : 'initiative';
+}
 
 function applyTheme(theme: Theme): void {
   const root = document.documentElement.style;
@@ -27,6 +35,8 @@ function applyTheme(theme: Theme): void {
 }
 
 export function App() {
+  const [view, setView] = useState<PopoverView>(readInitialView);
+
   useEffect(() => {
     document.body.classList.toggle('in-obr', OBR.isAvailable);
 
@@ -55,15 +65,39 @@ export function App() {
   if (OBR.isAvailable) {
     return (
       <main className="h-full w-full">
-        <InitiativeTracker />
+        {view === 'clocks' ? <ClockCreator /> : <InitiativeTracker />}
       </main>
     );
   }
 
   return (
-    <main className="flex min-h-full w-full items-center justify-center p-4">
+    <main className="flex min-h-full w-full flex-col items-center justify-center gap-3 p-4">
+      <div className="inline-flex rounded-xl border border-[var(--obr-border)] bg-[var(--obr-bg-paper)] p-1">
+        <button
+          type="button"
+          onClick={() => setView('initiative')}
+          className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+            view === 'initiative'
+              ? 'bg-[color-mix(in_srgb,var(--obr-primary)_22%,transparent)] text-[var(--obr-text-primary)]'
+              : 'text-[var(--obr-text-secondary)] hover:text-[var(--obr-text-primary)]'
+          }`}
+        >
+          Initiative
+        </button>
+        <button
+          type="button"
+          onClick={() => setView('clocks')}
+          className={`rounded-lg px-3 py-1 text-xs font-medium transition ${
+            view === 'clocks'
+              ? 'bg-[color-mix(in_srgb,var(--obr-primary)_22%,transparent)] text-[var(--obr-text-primary)]'
+              : 'text-[var(--obr-text-secondary)] hover:text-[var(--obr-text-primary)]'
+          }`}
+        >
+          Clocks
+        </button>
+      </div>
       <div className="w-full max-w-[280px] rounded-2xl bg-[var(--obr-bg-paper)] shadow-2xl">
-        <InitiativeTracker />
+        {view === 'clocks' ? <ClockCreator /> : <InitiativeTracker />}
       </div>
     </main>
   );
